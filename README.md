@@ -1,3 +1,12 @@
+---
+title: AI Interview Simulator
+emoji: 🎤
+colorFrom: blue
+colorTo: purple
+sdk: docker
+app_port: 7860
+pinned: false
+---
 # 🤖 AI Multimodal Interview Simulator & Skill Analyzer
 
 > A fully autonomous, production-grade AI system that simulates real interview environments and evaluates your performance using a real LLM — no paid subscriptions, no cloud lock-in.
