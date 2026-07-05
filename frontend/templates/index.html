@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Interview Simulator</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────── -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">🤖</span>
+      <span class="logo-text">AI Interview Simulator</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-view="home">Home</button>
+      <button class="nav-btn" data-view="interview">Interview</button>
+      <button class="nav-btn" data-view="history">History</button>
+      <button class="nav-btn" data-view="progress">Progress</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ── Main Content ───────────────────────────── -->
+<main class="main">
+
+  <!-- HOME VIEW -->
+  <section id="view-home" class="view active">
+    <div class="hero">
+      <h1>Master Your Next Interview</h1>
+      <p class="hero-sub">
+        Practice with an AI interviewer that gives real-time, structured feedback
+        on your answers, communication quality, and confidence.
+      </p>
+      <button class="btn btn-primary btn-large" onclick="showView('interview')">
+        Start Interview →
+      </button>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <span class="feat-icon">🎤</span>
+        <h3>Voice & Text Input</h3>
+        <p>Speak naturally or type your answers. Whisper transcribes your speech offline.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feat-icon">🧠</span>
+        <h3>AI Evaluation</h3>
+        <p>Local LLM scores your answer on technical accuracy, clarity, depth, and completeness.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feat-icon">📊</span>
+        <h3>Behavioral Analysis</h3>
+        <p>Detects filler words, measures WPM, and estimates your confidence score.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feat-icon">📈</span>
+        <h3>Progress Tracking</h3>
+        <p>See improvement trends across sessions and identify your weak areas.</p>
+      </div>
+    </div>
+
+    <!-- Stats from API -->
+    <div class="stats-row" id="home-stats">
+      <div class="stat-card"><div class="stat-num" id="stat-sessions">–</div><div class="stat-label">Sessions</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-avg">–</div><div class="stat-label">Avg Score</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-answers">–</div><div class="stat-label">Answers</div></div>
+    </div>
+  </section>
+
+  <!-- INTERVIEW VIEW -->
+  <section id="view-interview" class="view">
+
+    <!-- Step 1: Setup -->
+    <div id="step-setup" class="step active">
+      <h2>Start a New Interview</h2>
+      <div class="form-group">
+        <label>Session Title</label>
+        <input type="text" id="iv-title" placeholder="e.g. Python Practice" value="Practice Interview" />
+      </div>
+      <div class="form-group">
+        <label>Domain / Topic</label>
+        <select id="iv-domain">
+          <option value="general">General</option>
+          <option value="python">Python</option>
+          <option value="data-science">Data Science</option>
+          <option value="web">Web Development</option>
+          <option value="system-design">System Design</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Number of Questions</label>
+        <input type="number" id="iv-count" min="1" max="10" value="5" />
+      </div>
+      <button class="btn btn-primary" onclick="startInterview()">Begin Interview</button>
+    </div>
+
+    <!-- Step 2: Question & Answer -->
+    <div id="step-qa" class="step">
+      <div class="interview-header">
+        <div class="interview-meta">
+          <span class="badge" id="qa-domain-badge"></span>
+          <span class="progress-text" id="qa-progress"></span>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="endInterview()">End Session</button>
+      </div>
+
+      <div class="question-card">
+        <div class="question-number" id="qa-q-num">Q1</div>
+        <div class="question-text" id="qa-q-text">Loading question…</div>
+      </div>
+
+      <!-- Input mode selector -->
+      <div class="input-mode-tabs">
+        <button class="tab-btn active" data-mode="text" onclick="setInputMode('text')">⌨️ Text</button>
+        <button class="tab-btn" data-mode="voice" onclick="setInputMode('voice')">🎤 Voice</button>
+      </div>
+
+      <!-- Text input -->
+      <div id="input-text" class="input-panel active">
+        <textarea
+          id="answer-text"
+          placeholder="Type your answer here…"
+          rows="7"
+        ></textarea>
+        <div class="text-hint" id="word-counter">0 words</div>
+      </div>
+
+      <!-- Voice input -->
+      <div id="input-voice" class="input-panel">
+        <div class="voice-control">
+          <button class="btn btn-record" id="record-btn" onclick="toggleRecording()">
+            <span class="record-icon">⏺</span> Start Recording
+          </button>
+          <div class="voice-status" id="voice-status">Click to start recording</div>
+        </div>
+        <div class="transcript-box" id="transcript-box" style="display:none">
+          <strong>Transcription:</strong>
+          <p id="transcript-text"></p>
+        </div>
+      </div>
+
+      <div class="answer-actions">
+        <button class="btn btn-primary" id="submit-btn" onclick="submitAnswer()">
+          Submit Answer
+        </button>
+        <button class="btn btn-outline" onclick="skipQuestion()">Skip →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Per-answer feedback -->
+    <div id="step-feedback" class="step">
+      <h2>Answer Feedback</h2>
+
+      <div class="score-overview">
+        <div class="score-circle">
+          <div class="score-num" id="fb-score">–</div>
+          <div class="score-label">/ 10</div>
+        </div>
+        <div class="grade-badge" id="fb-grade">–</div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-name">Technical Accuracy</div>
+          <div class="metric-bar-wrap"><div class="metric-bar" id="bar-tech"></div></div>
+          <div class="metric-val" id="val-tech">–</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-name">Clarity</div>
+          <div class="metric-bar-wrap"><div class="metric-bar" id="bar-clar"></div></div>
+          <div class="metric-val" id="val-clar">–</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-name">Depth</div>
+          <div class="metric-bar-wrap"><div class="metric-bar" id="bar-depth"></div></div>
+          <div class="metric-val" id="val-depth">–</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-name">Completeness</div>
+          <div class="metric-bar-wrap"><div class="metric-bar" id="bar-comp"></div></div>
+          <div class="metric-val" id="val-comp">–</div>
+        </div>
+      </div>
+
+      <div class="feedback-sections">
+        <div class="fb-section strengths">
+          <h4>✅ Strengths</h4>
+          <ul id="fb-strengths"></ul>
+        </div>
+        <div class="fb-section weaknesses">
+          <h4>⚠️ Weaknesses</h4>
+          <ul id="fb-weaknesses"></ul>
+        </div>
+      </div>
+
+      <div class="improvement-box">
+        <h4>💡 How to Improve</h4>
+        <p id="fb-improvement"></p>
+      </div>
+
+      <div class="behavioral-section">
+        <h4>🎙️ Speech Analysis</h4>
+        <div class="beh-stats">
+          <div class="beh-item"><span class="beh-label">Words</span><span class="beh-val" id="beh-words">–</span></div>
+          <div class="beh-item"><span class="beh-label">WPM</span><span class="beh-val" id="beh-wpm">–</span></div>
+          <div class="beh-item"><span class="beh-label">Filler Words</span><span class="beh-val" id="beh-fillers">–</span></div>
+          <div class="beh-item"><span class="beh-label">Confidence Est.</span><span class="beh-val" id="beh-conf">–</span></div>
+        </div>
+      </div>
+
+      <div class="feedback-actions">
+        <button class="btn btn-primary" id="next-q-btn" onclick="nextQuestion()">Next Question →</button>
+        <button class="btn btn-outline" onclick="showView('history')">View All History</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Session complete -->
+    <div id="step-complete" class="step">
+      <div class="complete-hero">
+        <div class="complete-icon">🎉</div>
+        <h2>Interview Complete!</h2>
+        <div class="final-score-card">
+          <div class="final-score-num" id="final-score">–</div>
+          <div class="final-grade" id="final-grade">–</div>
+        </div>
+        <p id="final-summary">Great job completing your interview session.</p>
+      </div>
+      <div class="complete-actions">
+        <button class="btn btn-primary" onclick="startNew()">Start New Session</button>
+        <button class="btn btn-outline" onclick="showView('progress')">View Progress</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- HISTORY VIEW -->
+  <section id="view-history" class="view">
+    <h2>Interview History</h2>
+    <div id="history-list" class="history-list">
+      <p class="empty-msg">Loading history…</p>
+    </div>
+  </section>
+
+  <!-- PROGRESS VIEW -->
+  <section id="view-progress" class="view">
+    <h2>My Progress</h2>
+    <div class="progress-summary" id="progress-summary">
+      <div class="prog-stat"><div class="prog-num" id="prog-sessions">–</div><div class="prog-label">Sessions</div></div>
+      <div class="prog-stat"><div class="prog-num" id="prog-avg">–</div><div class="prog-label">Avg Score</div></div>
+      <div class="prog-stat"><div class="prog-num" id="prog-best">–</div><div class="prog-label">Best Score</div></div>
+      <div class="prog-stat"><div class="prog-num" id="prog-trend">–</div><div class="prog-label">Trend</div></div>
+    </div>
+    <div class="chart-container">
+      <canvas id="progress-chart" height="250"></canvas>
+    </div>
+    <p id="no-progress-msg" style="display:none;text-align:center;color:#888">
+      Complete at least 2 interviews to see your progress chart.
+    </p>
+  </section>
+
+</main>
+
+<!-- Loading overlay -->
+<div id="loading-overlay" class="loading-overlay" style="display:none">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loading-text">Processing…</div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast" class="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

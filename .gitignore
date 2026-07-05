@@ -1,0 +1,57 @@
+# ── Virtual Environment ────────────────────────
+venv/
+.venv/
+env/
+
+# ── Environment / Secrets ─────────────────────
+.env
+
+# ── Database ──────────────────────────────────
+data/interview_simulator.db
+data/dev.db
+data/test.db
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Logs ──────────────────────────────────────
+data/logs/
+*.log
+*.log.gz
+
+# ── Audio Uploads ─────────────────────────────
+data/uploads/
+data/dev_uploads/
+data/test_uploads/
+
+# ── LLM Models (huge files) ───────────────────
+models/
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.pth
+
+# ── Python Cache ──────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# ── HuggingFace Cache ─────────────────────────
+.cache/
+
+# ── OS Files ──────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Editor ────────────────────────────────────
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
