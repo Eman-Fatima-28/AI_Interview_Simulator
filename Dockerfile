@@ -2,13 +2,16 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install system dependencies needed for faster-whisper
 RUN apt-get update && apt-get install -y \
     pkg-config \
     ffmpeg \
     libavcodec-dev \
     libavformat-dev \
     libavutil-dev \
+    libavdevice-dev \
+    libavfilter-dev \
+    libswscale-dev \
+    libswresample-dev \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
