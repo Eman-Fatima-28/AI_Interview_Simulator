@@ -25,7 +25,7 @@ data/dev_uploads/
 data/test_uploads/
 
 # ── LLM Models (huge files) ───────────────────
-models/
+/models/
 *.gguf
 *.bin
 *.safetensors
